@@ -48,19 +48,18 @@ function About() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">About</h1>
-
-      {aboutPhoto && (
-        <img
-          src={aboutPhoto}
-          alt="Portrait of Pema Tsering"
-          className="mt-6 h-auto w-56 max-w-full rounded-xl"
-        />
-      )}
+      <h1 className="font-serif text-4xl font-bold text-slate-900 dark:text-white">About</h1>
 
       {/* ===================== BIO ===================== */}
       {/* EDIT HERE: rewrite this narrative in your own voice. */}
-      <div className="prose-content mt-6 text-slate-700 dark:text-slate-300">
+      <div className="prose-content mt-6 flow-root text-slate-700 dark:text-slate-300">
+        {aboutPhoto && (
+          <img
+            src={aboutPhoto}
+            alt="Portrait of Pema Tsering"
+            className="mx-auto mb-4 h-auto w-85 max-w-full rounded-xl md:float-left md:ml-0 md:mr-6"
+          />
+        )}
         <p>
           When I started studying biochemistry at King's College London, 
           I thought I’d go into bioinformatics. I liked the idea of using code to answer questions about biology, 
