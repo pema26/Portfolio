@@ -30,26 +30,72 @@ test('skip link and route changes put keyboard focus in the content', async ({ p
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
-test('search has a visible label, announces its result count, and keeps focus', async ({ page }) => {
+test('mobile navigation opens by keyboard, closes with Escape and moves focus on navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const menu = nav.getByRole('button', { name: 'Menu', exact: true });
+  const contact = nav.getByRole('link', { name: 'Contact', exact: true });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(contact).toBeHidden();
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Tab');
+  await expect(nav.getByRole('link', { name: 'Home', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(contact).toBeHidden();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press('Enter');
+  await contact.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Contact', exact: true })).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('search and solved-problem pagination preserve their URL state', async ({ page }) => {
   await page.goto('/problems');
   const input = page.getByRole('searchbox', { name: 'Search problems' });
   await input.fill('no-matching-solution-12345');
   await expect(page.getByRole('status').filter({ hasText: '0 worked solutions found.' })).toBeVisible();
   await expect(input).toBeFocused();
   await expect(page.getByText('No problems match your search.')).toBeVisible();
+  await expect(page).toHaveURL(/\?q=no-matching-solution-12345$/);
+
+  const pages = page.getByRole('navigation', { name: 'Solved problems pages' });
+  const solvedProblems = page.locator('#codeforces-solved-problems').getByRole('listitem');
+  await expect(solvedProblems).toHaveCount(8);
+  await pages.getByRole('button', { name: 'Next' }).click();
+  await expect(pages.getByRole('status')).toHaveText('9–12 of 12');
+  await expect(solvedProblems).toHaveCount(4);
+  await expect(page).toHaveURL(/q=no-matching-solution-12345&solvedPage=2$/);
+  await page.reload();
+  await expect(input).toHaveValue('no-matching-solution-12345');
+  await expect(pages.getByRole('status')).toHaveText('9–12 of 12');
+  await pages.getByRole('button', { name: 'Previous' }).click();
+  await expect(solvedProblems).toHaveCount(8);
+  await expect(page).toHaveURL(/\?q=no-matching-solution-12345$/);
 });
 
-test('calendar keeps its pointer readout without a date selector or daily table', async ({ page }) => {
+test('calendar shows daily counts through pointer interaction and a keyboard-accessible date field', async ({ page }) => {
   await page.goto('/problems');
   const calendar = page.getByRole('img', { name: 'Calendar of daily problems solved over the last year.', exact: true });
   await expect(calendar).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Choose an activity date' })).toHaveCount(0);
-  await expect(page.getByText('Show daily totals as a table', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('status').filter({ hasText: 'Point at or tap a square' })).toBeVisible();
   await calendar.locator('rect').last().hover();
   await expect(page.getByRole('status').filter({ hasText: /problems? solved on/ })).toBeVisible();
   await page.getByRole('heading', { level: 1 }).hover();
   await expect(page.getByRole('status').filter({ hasText: 'Point at or tap a square' })).toBeVisible();
+
+  const date = page.getByLabel('Activity date');
+  await expect(date).toBeHidden();
+  await page.getByText('Find a day', { exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(date).toBeFocused();
+  await date.fill(await date.getAttribute('max'));
+  await expect(page.getByRole('status').filter({ hasText: /problems? solved on/ })).toBeVisible();
 });
 
 test('rating chart details are keyboard accessible, hoverable and dismissible', async ({ page }) => {
@@ -86,6 +132,10 @@ test('FASTA input errors and results are announced without moving focus', async 
   await expect(input).toHaveAttribute('aria-invalid', 'false');
   await expect(page.getByRole('status')).toContainText('Analysis complete');
   await expect(page.getByRole('region', { name: 'FASTA analysis results' })).toContainText('SUMMARY STATS');
+  await input.fill('Draft sequence');
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'About', exact: true }).click();
+  await page.goBack();
+  await expect(input).toHaveValue('Draft sequence');
 });
 
 test('Wordle commands and prompts have readable labels and preserve keyboard focus', async ({ page }) => {
@@ -155,28 +205,66 @@ test('pages reflow at 320 CSS pixels and with increased text spacing', async ({ 
   }
 });
 
-test('Home gradient colours keep readable text contrast at every supplied stop', async ({ page }) => {
+test('Home and contact gradients keep readable text contrast at every supplied stop', async ({ page }) => {
   await page.goto('/');
-  const colours = await page.evaluate(() => {
-    const gradient = getComputedStyle(document.getElementById('home-bg')).backgroundImage;
-    const backgrounds = [...gradient.matchAll(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/g)].map(match => match.slice(1).map(Number));
-    const link = getComputedStyle(document.querySelector('main a.text-link')).color.match(/\d+/g).slice(0, 3).map(Number);
-    return { backgrounds, link };
+  const surfaces = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    function toRgb(color) {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    }
+
+    return [
+      { selector: '#home-bg', text: 'main a.text-link' },
+      { selector: '.home-contact', text: '.home-contact p' },
+    ].map(({ selector, text }) => {
+      const surface = document.querySelector(selector);
+      const gradients = getComputedStyle(surface, '::before').backgroundImage + getComputedStyle(surface, '::after').backgroundImage;
+      const stops = Array.from(gradients.matchAll(/rgb\(\d+,\s*\d+,\s*\d+\)/g), ([color]) => color);
+      return {
+        selector,
+        foreground: toRgb(getComputedStyle(document.querySelector(text)).color),
+        backgrounds: [getComputedStyle(surface).backgroundColor, ...stops].map(toRgb),
+      };
+    });
   });
-  expect(colours.backgrounds).toHaveLength(4);
   const luminance = rgb => {
     const linear = rgb.map(value => value / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
     return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
   };
-  const foreground = luminance(colours.link);
-  for (const background of colours.backgrounds) {
-    const value = luminance(background);
-    expect((Math.max(foreground, value) + 0.05) / (Math.min(foreground, value) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  for (const surface of surfaces) {
+    expect(surface.backgrounds, surface.selector).toHaveLength(4);
+    const foreground = luminance(surface.foreground);
+    for (const background of surface.backgrounds) {
+      const value = luminance(background);
+      expect((Math.max(foreground, value) + 0.05) / (Math.min(foreground, value) + 0.05), surface.selector).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 
 test.describe('motion controls', () => {
   test.use({ reducedMotion: 'no-preference' });
+
+  test('Research animation stops and resumes with the motion control', async ({ page }) => {
+    await page.goto('/research');
+    const canvas = page.locator('#site-bg');
+    const snapshot = () => canvas.evaluate(element => element.toDataURL());
+    const motion = page.getByRole('button', { name: 'Reduce motion', exact: true });
+
+    const initialFrame = await snapshot();
+    await expect.poll(snapshot).not.toBe(initialFrame);
+    await motion.click();
+    await expect(motion).toHaveAttribute('aria-pressed', 'true');
+    const pausedFrame = await snapshot();
+    await page.waitForTimeout(150);
+    expect(await snapshot()).toBe(pausedFrame);
+    await motion.click();
+    await expect(motion).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(snapshot).not.toBe(pausedFrame);
+  });
 
   test('manual reduced motion stops CSS and canvas animations and persists', async ({ page }) => {
     await page.addInitScript(() => {
@@ -189,15 +277,18 @@ test.describe('motion controls', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.locator('#home-bg').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+    for (const surface of ['#home-bg', '.home-contact']) {
+      expect(await page.locator(surface).evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('none');
+    }
     const count = await page.evaluate(() => window.canvasDraws);
     await page.waitForTimeout(150);
     expect(await page.evaluate(() => window.canvasDraws)).toBe(count);
     await page.reload();
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    const reloadedCount = await page.evaluate(() => window.canvasDraws);
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect.poll(() => page.evaluate(() => window.canvasDraws)).toBeGreaterThan(count);
+    await expect.poll(() => page.evaluate(() => window.canvasDraws)).toBeGreaterThan(reloadedCount);
   });
 
   test('device reduced motion updates live, without a page reload', async ({ page }) => {
@@ -206,7 +297,9 @@ test.describe('motion controls', () => {
     const toggle = page.getByRole('button', { name: 'Reduce motion (enabled by your device)', exact: true });
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(toggle).toBeDisabled();
-    expect(await page.locator('#home-bg').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+    for (const surface of ['#home-bg', '.home-contact']) {
+      expect(await page.locator(surface).evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('none');
+    }
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await expect(page.getByRole('button', { name: 'Reduce motion', exact: true })).toHaveAttribute('aria-pressed', 'false');
   });

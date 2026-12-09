@@ -44,6 +44,42 @@
   /* Font families. A clean modern sans for everything, a serif for headings. */
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: "Lora", Georgia, "Times New Roman", serif;
+
+  /* Type and spacing grow with the viewport while retaining rem-based limits. */
+  --text-display: clamp(2.25rem, 1.35rem + 3.4vw, 5rem);
+  --text-display--line-height: 1.1;
+  --text-page: clamp(1.875rem, 1.15rem + 1.9vw, 3.5rem);
+  --text-page--line-height: 1.18;
+  --text-section: clamp(1.5rem, 1.12rem + 1.2vw, 2.375rem);
+  --text-section--line-height: 1.25;
+  --text-feature: clamp(1.5rem, 0.95rem + 1.9vw, 3rem);
+  --text-feature--line-height: 1.18;
+  --text-prominent: clamp(1.125rem, 0.98rem + 0.44vw, 1.5rem);
+  --text-prominent--line-height: 1.55;
+  --text-intro-lede: clamp(1.5rem, 1.1rem + 1vw, 2.25rem);
+  --text-intro-lede--line-height: 1.3;
+  --text-card: clamp(1.125rem, 0.9rem + 0.65vw, 1.625rem);
+  --text-card--line-height: 1.3;
+  --text-lede: clamp(1.25rem, 1rem + 0.75vw, 1.875rem);
+  --text-lede--line-height: 1.35;
+  --text-body: clamp(1rem, 0.92rem + 0.24vw, 1.1875rem);
+  --text-body--line-height: 1.625;
+  --text-summary: clamp(0.875rem, 0.78rem + 0.26vw, 1.125rem);
+  --text-summary--line-height: 1.55;
+  --radius-panel: clamp(0.75rem, 0.6rem + 0.4vw, 1rem);
+  --spacing-panel: clamp(1.25rem, 0.9rem + 0.9vw, 2rem);
+  --spacing-panel-gap: clamp(1rem, 0.65rem + 0.8vw, 1.75rem);
+  --spacing-page-gutter: clamp(1rem, 3.2vw, 4.5rem);
+}
+
+@layer components {
+  .page-heading { @apply font-serif text-page font-bold text-slate-900 dark:text-white; }
+  .section-heading { @apply font-serif text-section font-semibold text-slate-900 dark:text-white; }
+  .card-heading { @apply font-serif text-card font-semibold text-slate-900 dark:text-white; }
+
+  .content-card {
+    @apply rounded-panel border border-slate-200 bg-white p-panel dark:border-slate-800 dark:bg-slate-900;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -51,6 +87,7 @@
    -------------------------------------------------------------------------- */
 @layer base {
   html {
+    color-scheme: light;
     /* Smooth in-page anchor scrolling, unless the visitor prefers no motion. */
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-height, 8rem) + 1rem);
@@ -60,6 +97,7 @@
     background-color: #ffffff;
   }
   html.dark {
+    color-scheme: dark;
     background-color: #020617;
     --color-link: #c7d2fe;
     --control-border: #94a3b8;
@@ -193,26 +231,104 @@ html[data-reduced-motion="true"] *::after {
   pointer-events: none;
 }
 
-/* --------------------------------------------------------------------------
-   HOME only: the supplied pink/white light palette and purple dark palette.
-   A 400% gradient moves horizontally and returns over a 10-second loop.
-   -------------------------------------------------------------------------- */
+/* On phones the introduction can fill the opening view and grow with its text.
+   On desktop its height follows the content and the responsive spacing. */
+.home-intro {
+  min-height: max(0px, calc(80svh - var(--header-height, 4.25rem) - 2.5rem));
+}
+
+@media (min-width: 64rem) {
+  .home-intro {
+    min-height: auto;
+    padding-block: clamp(0.5rem, 1.5vw, 1.25rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+}
+
+/* Broad colour pools drift behind the page and inside the contact card. */
 #home-bg {
+  --gradient-lavender: #dcdcff;
+  --gradient-blush: #f7dce7;
+  --gradient-periwinkle: #e6e6ff;
+  --gradient-cycle: 18s;
   position: fixed;
   inset: 0;
   z-index: -1;
+  isolation: isolate;
+  overflow: hidden;
   pointer-events: none;
-  background-image: linear-gradient(-45deg, #FDF7F7, #FFFDFD, #FEFEFE, #FDF0F2);
-  background-size: 400% 400%;
-  background-position: 0% 50%;
-  animation: home-gradient 10s ease infinite;
+  background-color: #fffdfd;
 }
+
 .dark #home-bg {
-  background-image: linear-gradient(-45deg, #2B0A30, #0C0611, #170C21, #311A46);
+  --gradient-lavender: #3c2260;
+  --gradient-blush: #3d213b;
+  --gradient-periwinkle: #272453;
+  background-color: #100b1a;
 }
-@keyframes home-gradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+
+.home-contact {
+  --gradient-lavender: #b3adfa;
+  --gradient-blush: #f4cde8;
+  --gradient-periwinkle: #c5cbff;
+  --gradient-cycle: 12s;
+  --gradient-offset: -4s;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #f0edff;
+  background-image: radial-gradient(ellipse at top left, var(--gradient-lavender), transparent 55%);
+  border-color: #c8beee;
+}
+
+.dark .home-contact {
+  --gradient-lavender: #593c92;
+  --gradient-blush: #5b305e;
+  --gradient-periwinkle: #383577;
+  background-color: #201735;
+  border-color: #6e5b8c;
+}
+
+#home-bg::before,
+#home-bg::after,
+.home-contact::before,
+.home-contact::after {
+  content: "";
+  position: absolute;
+  inset: -34%;
+  z-index: -1;
+  pointer-events: none;
+  animation: gradient-drift var(--gradient-cycle) ease-in-out var(--gradient-offset, 0s) infinite both;
+}
+
+/* Rotating layers can reveal their edges inside this shallow, wide panel. */
+.home-contact::before,
+.home-contact::after {
+  animation-name: contact-gradient-drift;
+}
+
+#home-bg::before,
+.home-contact::before {
+  background-image:
+    radial-gradient(ellipse at 28% 39%, var(--gradient-lavender), transparent 51%),
+    radial-gradient(ellipse at 69% 57%, var(--gradient-periwinkle), transparent 45%);
+}
+
+#home-bg::after,
+.home-contact::after {
+  background-image: radial-gradient(ellipse at 74% 38%, var(--gradient-blush), transparent 47%);
+  animation-direction: reverse;
+}
+
+@keyframes gradient-drift {
+  0%, 100% { transform: translate(-9%, -5%) rotate(-7deg) scale(1.04); }
+  33% { transform: translate(8%, 3%) rotate(15deg) scale(1.16); }
+  66% { transform: translate(1%, 10%) rotate(-12deg) scale(1.09); }
+}
+
+@keyframes contact-gradient-drift {
+  0%, 100% { transform: translate(-5%, -3%) scale(1.04); }
+  40% { transform: translate(5%, 3%) scale(1.09); }
+  70% { transform: translate(0%, 5%) scale(1.06); }
 }
 
 /* The small morphing wireframe next to the name in the header
@@ -239,14 +355,17 @@ html[data-reduced-motion="true"] *::after {
    -------------------------------------------------------------------------- */
 .prose-content :where(h2) {
   font-family: var(--font-serif);
-  font-size: 1.5rem;
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
   font-weight: 600;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
 .prose-content :where(h3) {
+  font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 1.2rem;
+  font-size: var(--text-card);
+  line-height: var(--text-card--line-height);
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }

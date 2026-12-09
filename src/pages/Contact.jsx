@@ -29,13 +29,13 @@ function Contact() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">Contact</h1>
+      <h1 className="page-heading">Contact</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
         The best way to reach me is by email. You can also find me on the platforms
         below.
       </p>
 
-      <ul className="mt-8 max-w-3xl divide-y divide-slate-200 dark:divide-slate-800">
+      <ul className="content-card mt-8 max-w-3xl divide-y divide-slate-200 dark:divide-slate-800">
         {links.map((link) => (
           <li key={link.label} className="flex flex-col items-start gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">

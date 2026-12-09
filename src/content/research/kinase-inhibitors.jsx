@@ -17,7 +17,7 @@ export const meta = {
       pages: 16,
     },
   ],
-  featured: false, // show on the home page?
+  featured: true, // show on the home page?
 };
 
 export default function KinaseInhibitors() {

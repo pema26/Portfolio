@@ -11,10 +11,10 @@ const DAILY_PROGRESS = { solved: 300, updatedAt: '2026-9-30' };
 
 function FreeCodeCampProfile() {
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div className="content-card mt-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-slate-900 dark:text-white">freeCodeCamp</h3>
+          <h3 className="card-heading">freeCodeCamp</h3>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Handle <span className="font-medium text-slate-700 dark:text-slate-200">{USERNAME}</span>
           </p>
@@ -29,7 +29,7 @@ function FreeCodeCampProfile() {
         </a>
       </div>
 
-      <div className="mt-6 max-w-xs rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+      <div className="mt-6 max-w-xs rounded-panel border border-slate-200 p-4 dark:border-slate-800">
         <p className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
           {DAILY_PROGRESS.solved}
         </p>

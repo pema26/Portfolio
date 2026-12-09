@@ -84,10 +84,10 @@ function ProjectDetail() {
           </div>
         )}
 
-        <h1 className="mt-3 font-serif text-3xl font-bold text-slate-900 dark:text-white">
+        <h1 className="mt-3 page-heading">
           {project.title}
         </h1>
-        <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">
+        <p className="mt-2 max-w-[72ch] text-slate-600 dark:text-slate-300">
           {project.description}
         </p>
 
@@ -136,7 +136,7 @@ function ProjectDetail() {
           in the project's meta: each is a { date, summary } object. */}
       {isGuided && (
         <section className="mt-12 border-t border-slate-200 pt-8 dark:border-slate-800">
-          <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">Devlog</h2>
+          <h2 className="section-heading">Devlog</h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             What I worked on, day by day.
           </p>

@@ -15,14 +15,13 @@
 //  out further from the background. The full class names are listed below so
 //  Tailwind can see and keep them.
 //
-//  INTERACTION: pointing at (or tapping) a square stores that day in state,
-//  and the line under the calendar reads it out.
+//  INTERACTION: point at a square or choose a date to read its daily count.
 //
 //  On narrow screens the calendar scrolls sideways instead of shrinking; an
 //  effect scrolls it to the right-hand end so the most recent weeks show.
 // ============================================================================
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { activityLevel } from './codeforces';
 
 const CELL = 11; // size of one square, in pixels
@@ -64,7 +63,12 @@ function monthName(date) {
 
 function ActivityHeatmap({ weeks }) {
   const scrollRef = useRef(null);
-  const [activeDay, setActiveDay] = useState(null); // the day being pointed at
+  const dateInputId = useId();
+  const [pointedDay, setPointedDay] = useState(null);
+  const [selectedDate, setSelectedDate] = useState('');
+  const days = weeks.flat().filter((day) => !day.isFuture);
+  const selectedDay = days.find((day) => day.date === selectedDate);
+  const activeDay = pointedDay ?? selectedDay;
 
   // Side effect: start scrolled to the newest weeks (matters on phones).
   useEffect(() => {
@@ -86,7 +90,7 @@ function ActivityHeatmap({ weeks }) {
   const width = LEFT + weeks.length * STEP;
   const height = TOP + 7 * STEP;
 
-  let readout = 'Point at or tap a square to see that day.';
+  let readout = 'Point at or tap a square, or choose a date to see that day.';
   if (activeDay) {
     const problems = activeDay.count === 1 ? 'problem' : 'problems';
     readout = `${activeDay.count} ${problems} solved on ${formatDate(activeDay.date)}`;
@@ -106,7 +110,7 @@ function ActivityHeatmap({ weeks }) {
           width={width} height={height} className="block"
           role="img"
           aria-label="Calendar of daily problems solved over the last year."
-          onPointerLeave={() => setActiveDay(null)}
+          onPointerLeave={() => setPointedDay(null)}
         >
           {monthLabels.map((label) => (
             <text
@@ -146,8 +150,8 @@ function ActivityHeatmap({ weeks }) {
                   height={CELL}
                   rx="2"
                   strokeWidth="1.5"
-                  onPointerEnter={() => setActiveDay(day)}
-                  onPointerDown={() => setActiveDay(day)}
+                  onPointerEnter={() => setPointedDay(day)}
+                  onPointerDown={() => setPointedDay(day)}
                   className={`${LEVEL_CLASSES[activityLevel(day.count)]} ${
                     isActive ? 'stroke-slate-900 dark:stroke-white' : 'stroke-transparent'
                   }`}
@@ -158,9 +162,33 @@ function ActivityHeatmap({ weeks }) {
         </svg>
       </div>
 
+      <details className="mt-2">
+        <summary className="w-fit cursor-pointer content-center text-sm font-medium text-link hover:underline">
+          Find a day
+        </summary>
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor={dateInputId}>Activity date</label>
+          <input
+            id={dateInputId}
+            name="activity-date"
+            type="date"
+            autoComplete="off"
+            min={days[0]?.date}
+            max={days.at(-1)?.date}
+            value={selectedDate}
+            onChange={(event) => setSelectedDate(event.target.value)}
+            aria-invalid={Boolean(selectedDate && !selectedDay)}
+            aria-describedby={`${dateInputId}-readout`}
+            className="max-w-full rounded-lg border bg-white px-3 text-slate-800 dark:bg-slate-900 dark:text-slate-100"
+          />
+        </div>
+      </details>
+
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
         {/* aria-live makes screen readers announce the readout when it changes. */}
-        <p role="status" aria-atomic="true">{readout}</p>
+        <p id={`${dateInputId}-readout`} role="status" aria-atomic="true">
+          {selectedDate && !selectedDay && !pointedDay ? 'Choose a date within the calendar’s date range.' : readout}
+        </p>
 
         {/* The colour key. */}
         <div className="flex items-center gap-1.5">

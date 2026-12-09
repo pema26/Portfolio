@@ -18,7 +18,7 @@
 //  state. Nothing is hidden by hand.
 // ============================================================================
 
-import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import ChallengeCard from '../components/cards/ChallengeCard';
 import CodeforcesProfile from '../features/codeforces/CodeforcesProfile';
 import FreeCodeCampProfile from '../features/freecodecamp/FreeCodeCampProfile';
@@ -65,10 +65,15 @@ function Problems() {
   );
 
   // What is currently typed in the search box.
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get('q') ?? '';
 
   const handleQueryChange = (event) => {
-    setQuery(event.target.value);
+    const value = event.target.value;
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set('q', value);
+    else next.delete('q');
+    setSearchParams(next, { replace: true, preventScrollReset: true });
   };
 
   // Split the query into words; a problem matches when it contains EVERY word.
@@ -84,7 +89,7 @@ function Problems() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">Problems solved</h1>
+      <h1 className="page-heading">Problems solved</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
         I practise algorithms and data structures through competitive programming. Here you can
         find my profile and worked solutions comparing my approach with an AI's.
@@ -92,7 +97,7 @@ function Problems() {
 
       {/* ===================== COMPETITIVE PROFILES ===================== */}
       <section className="mt-10">
-        <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">
+        <h2 className="section-heading">
           Competitive profiles
         </h2>
         {/* Live rating, chart, calendar and solved problems, straight from
@@ -103,7 +108,7 @@ function Problems() {
 
       {/* ===================== WORKED SOLUTIONS ===================== */}
       <section className="mt-12">
-        <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">
+        <h2 className="section-heading">
           Worked solutions
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -122,6 +127,7 @@ function Problems() {
               </label>
               <input
                 id="problem-search"
+                name="q"
                 type="search"
                 value={query}
                 onChange={handleQueryChange}
@@ -143,7 +149,7 @@ function Problems() {
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-link">
                   {group.source}
                 </h3>
-                <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="mt-4 grid gap-panel-gap sm:grid-cols-2 xl:grid-cols-3">
                   {group.items.map(({ challenge, label }) => (
                     <ChallengeCard
                       key={challenge.id}

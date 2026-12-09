@@ -5,9 +5,9 @@ function ResearchDocument({ document }) {
   const url = `${import.meta.env.BASE_URL}${document.path}`;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h3 className="font-semibold text-slate-900 dark:text-white">{document.title}</h3>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{document.description}</p>
+    <div className="content-card">
+      <h3 className="card-heading">{document.title}</h3>
+      <p className="mt-1 text-summary text-slate-600 dark:text-slate-400">{document.description}</p>
       <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">PDF · {document.pages} pages</p>
 
       <div className="mt-4 flex flex-wrap gap-3">
@@ -57,7 +57,7 @@ export default function ResearchDocuments({ documents }) {
 
   return (
     <section className="mt-10" aria-labelledby="research-documents-heading">
-      <h2 id="research-documents-heading" className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">
+      <h2 id="research-documents-heading" className="section-heading">
         Research documents
       </h2>
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">

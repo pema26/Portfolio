@@ -48,7 +48,7 @@ function About() {
 
   return (
     <>
-      <h1 className="font-serif text-4xl font-bold text-slate-900 dark:text-white">About</h1>
+      <h1 className="page-heading">About</h1>
 
       {/* ===================== BIO ===================== */}
       {/* EDIT HERE: rewrite this narrative in your own voice. */}
@@ -57,7 +57,9 @@ function About() {
           <img
             src={aboutPhoto}
             alt="Portrait of Pema Tsering"
-            className="mx-auto mb-4 h-auto w-85 max-w-full rounded-xl md:float-left md:ml-0 md:mr-6"
+            width={1200}
+            height={1600}
+            className="mx-auto mb-4 h-auto w-85 max-w-full rounded-panel md:float-left md:ml-0 md:mr-6"
           />
         )}
         <p>
@@ -102,17 +104,17 @@ function About() {
 
       {/* ===================== SKILLS ===================== */}
       <section className="mt-12">
-        <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">Skills</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <h2 className="section-heading">Skills</h2>
+        <div className="mt-4 grid gap-panel-gap sm:grid-cols-2">
           {skillGroups.map((group) => (
-            <div key={group.heading} className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-link">
+            <div key={group.heading} className="content-card">
+              <h3 className="text-body font-semibold uppercase tracking-wider text-link">
                 {group.heading}
               </h3>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {group.items.map((item) => (
-                  <li key={item} className={item === 'Rest API Integration' ? 'basis-full' : undefined}>
-                    <span className="block w-fit rounded bg-slate-100 px-2.5 py-1 text-sm text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  <li key={item} className={item === 'Rest API Integration' ? 'max-w-full basis-full' : 'max-w-full'}>
+                    <span className="block w-fit max-w-full rounded bg-slate-100 px-2.5 py-1 text-body text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {item}
                     </span>
                   </li>
