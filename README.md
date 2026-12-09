@@ -1,100 +1,55 @@
-# Personal Portfolio
+# Pema Tsering · Software Portfolio
 
-A React, Vite, and Tailwind CSS portfolio for software projects, coding challenge
-solutions, and scientific research. React Router defines the pages in `src/App.jsx`.
+I build software for analysing data and solving practical problems. My background in biochemistry led me to programming through biological modelling and data analysis. This repository contains my React portfolio, the source for three featured projects, and write-ups on algorithms and scientific research.
 
-## Run the website
+[Live portfolio](https://pematsering.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/pema-tsering-kcl/)
 
-From the repository root:
+## Selected projects
+
+- **[Payment Review](projects/payment-review/README.md)** · Python, Flask, PostgreSQL. A dashboard that uses SQL window functions to suggest recurring payments, flags amount changes, and saves review decisions. I validated the import against a workbook of 6,567 transactions and tested reimports and the review workflow. [Recurring-payment query](projects/payment-review/sql/recurring.sql)
+- **[Wordle Assistant](projects/wordle-assistant/README.md)** · Python, JavaScript. A command-line solver and browser demo that narrow the answer list from each round of feedback, handle repeated letters, and suggest the next guess. [Browser solver](src/features/wordle/solver.js)
+- **[YouTube Interface Clone](projects/youtube-clone/README.md)** · HTML, CSS. A guided frontend project with a responsive video grid, keyboard-accessible navigation, and a native search form that opens YouTube results. [Demo source](projects/youtube-clone/index.html)
+
+![Payment Review dashboard showing recurring payments, payment history, and confirm and dismiss controls](public/projects_images/payment-review-recurring.png)
+
+## The portfolio website
+
+Built with React, React Router, Vite, and Tailwind CSS. The site includes an interactive Wordle terminal and FASTA analyser, a Codeforces profile with charts and worked solutions, and research summaries with downloadable PDFs. Light and dark themes, keyboard navigation, and reduced-motion controls are available across the portfolio.
+
+## Run locally
+
+Use Node.js 22.22 or later. From the repository root, run:
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually http://localhost:5173.
+Open the URL printed by Vite, usually `http://localhost:5173`. The build prepares the standalone HTML/CSS demo automatically. Payment Review runs separately with Flask and PostgreSQL. Its setup is in the [project README](projects/payment-review/README.md).
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` / `npm start` | Prepare demo assets and start development |
-| `npm run assets:prepare` | Refresh the generated HTML/CSS demo after editing it |
-| `npm run build` | Prepare assets and create `dist/`, including the SPA fallback |
-| `npm run preview` | Serve the last production build |
-| `npm run lint` | Check JavaScript and JSX |
-| `npm run test:a11y` | Build and run the browser/accessibility suite |
+## Build and test
+
+```sh
+npm run build
+npm run lint
+npm run test:a11y
+```
+
+The Playwright suite runs axe scans and checks keyboard navigation, reflow and reduced motion in both themes. It uses fixtures for the Codeforces API. See the [accessibility audit](docs/accessibility.md) for browser setup, scope and manual checks.
 
 ## Find your files
 
-```text
-Portfolio_test/
-|-- src/                       Portfolio website
-|   |-- App.jsx                Routes and application providers
-|   |-- main.jsx               React entry point
-|   |-- pages/                 Page components
-|   |-- content/               Project, challenge, and research write-ups
-|   |-- components/            Shared layout, cards, navigation, and UI
-|   |-- features/              Feature components with their hooks and logic
-|   |-- hooks/                 Hooks shared across pages
-|   |-- lib/                   Shared dates and project metadata helpers
-|   `-- styles/                Global styles and design tokens
-|-- projects/                  Runnable source for showcased projects
-|   |-- payment-review/        Flask + PostgreSQL dashboard
-|   |-- wordle-assistant/      Python command-line solver and tests
-|   `-- youtube-clone/         HTML/CSS-only demo and its assets
-|-- public/                    Static files served at stable public URLs
-|   |-- projects_images/       Screenshots for project case studies
-|   `-- wordle_words_texts/    Vocabulary shared by both Wordle versions
-|-- scripts/                   Asset preparation and build helpers
-|-- tests/accessibility/       Browser, keyboard, and accessibility checks
-`-- docs/                      Architecture, development, and audit notes
-```
-
-| What you want to change | Where to look |
+| What to find | Location |
 | --- | --- |
-| Colours, fonts, shared CSS | [`src/styles/global.css`](src/styles/global.css) |
-| Navigation and site frame | [`src/components/layout/`](src/components/layout/) |
-| Decorative canvas animations | [`src/components/layout/animation/`](src/components/layout/animation/) |
-| Shared cards and small UI elements | [`src/components/`](src/components/) |
-| Codeforces profile, charts, API, and hook | [`src/features/codeforces/`](src/features/codeforces/) |
-| freeCodeCamp progress | [`src/features/freecodecamp/FreeCodeCampProfile.jsx`](src/features/freecodecamp/FreeCodeCampProfile.jsx) |
-| Theme and reduced-motion controls | [`src/features/preferences/`](src/features/preferences/) |
-| Wordle browser terminal and solver | [`src/features/wordle/`](src/features/wordle/) |
-| FASTA browser demo and analysis | [`src/features/fasta/`](src/features/fasta/) |
-| Research document previews | [`src/features/research/`](src/features/research/) |
-| Project descriptions | [`src/content/projects/`](src/content/projects/) |
-| Research PDFs and screenshots | [`public/`](public/) |
+| Routes and page components | [`src/App.jsx`](src/App.jsx), [`src/pages/`](src/pages/) |
+| Project, challenge and research write-ups | [`src/content/`](src/content/) |
+| Shared layout, navigation and styling | [`src/components/`](src/components/), [`src/styles/global.css`](src/styles/global.css) |
+| Interactive demos, Codeforces and preferences | [`src/features/`](src/features/) |
+| Standalone project source | [`projects/`](projects/) |
+| Browser and accessibility tests | [`tests/accessibility/`](tests/accessibility/) |
 
-Read [the architecture guide](docs/architecture.md) for folder responsibilities
-and [the development guide](docs/development.md) for content editing and checks.
+See the [architecture guide](docs/architecture.md) and [development guide](docs/development.md) for the repository structure, content editing and demo asset workflow.
 
-## Standalone projects
+## Deployment
 
-- [YouTube interface clone](projects/youtube-clone/README.md): edit its HTML/CSS
-  source here; the Live demo opens `/demos/youtube-clone/index.html`.
-- [Wordle assistant](projects/wordle-assistant/README.md): Python CLI using the
-  same vocabulary as the browser demo in `public/wordle_words_texts/words.txt`.
-- [Payment Review](projects/payment-review/README.md): separate Flask application
-  with its own Python dependencies and PostgreSQL setup.
-
-The website build prepares the YouTube demo automatically. During a running dev
-session, use `npm run assets:prepare` after editing its source. Treat
-`public/demos/youtube-clone/`, `dist/`, and test reports as generated output.
-
-Accessibility coverage and manual verification limits are documented in
-[the accessibility audit](docs/accessibility.md).
-
-## Publishing on Vercel
-
-Import the `pema26/Portfolio` GitHub repository with the Vite preset, repository
-root directory, `npm run build` build command, and `dist` output directory.
-Use `main` as the production branch. `vercel.json` supplies the React Router
-fallback for direct page links. Commit and push local changes before deploying.
-
-The portfolio does not publish a CV or provide a CV download button. Research
-PDFs remain available under `public/documents/research/`.
-
-Speed Insights is integrated in `src/App.jsx` and tracks the current page through
-React Router. Enable it in the Vercel project's Speed Insights dashboard, then
-commit and push the integration to deploy it. Performance data appears after
-visitors use the deployed website. Local preview does not provide Vercel's
-collection endpoint.
+The portfolio is deployed on Vercel with the Vite preset, `npm run build`, and the `dist` output directory. [`vercel.json`](vercel.json) routes direct page visits to the React application.
