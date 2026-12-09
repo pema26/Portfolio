@@ -48,10 +48,10 @@ function ProblemDetail() {
           <time className="text-sm text-slate-600 dark:text-slate-400">{formatMonthYear(challenge.date)}</time>
         </div>
 
-        <h1 className="mt-3 font-serif text-3xl font-bold text-slate-900 dark:text-white">
+        <h1 className="mt-3 page-heading">
           {challenge.title}
         </h1>
-        <p className="mt-2 text-lg text-slate-600 dark:text-slate-300">
+        <p className="mt-2 max-w-[72ch] text-slate-600 dark:text-slate-300">
           {challenge.description}
         </p>
 

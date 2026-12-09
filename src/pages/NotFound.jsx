@@ -15,7 +15,7 @@ function NotFound() {
   return (
     <section className="py-16 text-center">
       <p className="font-serif text-6xl font-bold text-link">404</p>
-      <h1 className="mt-4 font-serif text-4xl font-semibold text-slate-900 dark:text-white">
+      <h1 className="mt-4 page-heading">
         Page not found
       </h1>
       <p className="mx-auto mt-2 max-w-md text-slate-600 dark:text-slate-400">

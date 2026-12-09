@@ -64,7 +64,7 @@ function Layout({ children }) {
           Full-width content with a little breathing room at the edges.
           key={pathname} makes React create a fresh <main> for each page, which
           replays the gentle fade-in animation on every navigation. */}
-      <main id="main" ref={mainRef} tabIndex={-1} key={pathname} className="w-full min-w-0 flex-1 px-4 py-10 sm:px-6 lg:px-10 animate-fade-in">
+      <main id="main" ref={mainRef} tabIndex={-1} key={pathname} className="mx-auto w-full min-w-0 max-w-[112rem] flex-1 px-page-gutter py-10 text-body animate-fade-in">
         {children}
       </main>
 

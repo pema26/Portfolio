@@ -20,7 +20,7 @@ import { formatShortDate } from '../../lib/dates';
 
 function ChallengeCard({ id, title, description, source, label, date, difficulty, tags }) {
   return (
-    <article className="interactive-card group relative flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition hover:border-accent-400 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:hover:border-accent-500">
+    <article className="content-card interactive-card relative flex h-full flex-col transition hover:border-accent-400 hover:shadow-lg dark:hover:border-accent-500">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-medium text-accent-700 dark:bg-accent-900/50 dark:text-accent-300">
           {source}
@@ -39,13 +39,13 @@ function ChallengeCard({ id, title, description, source, label, date, difficulty
         <time dateTime={date}>{formatShortDate(date)}</time>
       </div>
 
-      <h4 className="font-serif text-lg font-semibold text-slate-900 dark:text-white">
+      <h4 className="card-heading">
         <Link to={`/problems/${id}`} className="after:absolute after:inset-0">
           <span className="relative">{title}</span>
         </Link>
       </h4>
 
-      <p className="mt-2 flex-grow text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <p className="mt-2 grow text-summary text-slate-600 dark:text-slate-400">
         {description}
       </p>
 

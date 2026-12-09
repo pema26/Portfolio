@@ -24,7 +24,7 @@ function Research() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">Research</h1>
+      <h1 className="page-heading">Research</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
         Molecular biology practicals and literature-based research, with summaries,
         a research proposal, and the full reports to read or download.
@@ -33,7 +33,7 @@ function Research() {
       {sortedResearch.length === 0 ? (
         <p className="mt-8 text-slate-600 dark:text-slate-400">No research entries yet.</p>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 grid gap-panel-gap sm:grid-cols-2">
           {sortedResearch.map((entry) => (
             <ProjectCard
               key={entry.id}

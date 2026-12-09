@@ -23,8 +23,7 @@
 //  EDIT HERE: change HANDLE below if your Codeforces handle ever changes.
 // ============================================================================
 
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useCodeforces } from './useCodeforces';
 import {
   buildCalendar,
@@ -40,8 +39,8 @@ import ActivityHeatmap from './ActivityHeatmap';
 const HANDLE = 'Vasta';
 const PROFILE_URL = `https://codeforces.com/profile/${HANDLE}`;
 
-// How many solved problems to list before the "Show all" button.
-const INITIAL_PROBLEM_COUNT = 8;
+const PROBLEMS_PER_PAGE = 8;
+const pageButtonClass = 'rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-accent-400 hover:text-link aria-disabled:cursor-default aria-disabled:opacity-50 dark:border-slate-700 dark:text-slate-200';
 
 // "newbie" -> "Newbie", "candidate master" -> "Candidate master"
 function capitalize(text) {
@@ -51,7 +50,7 @@ function capitalize(text) {
 // One headline number with its caption.
 function StatTile({ value, label }) {
   return (
-    <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
+    <div className="rounded-panel border border-slate-200 p-4 dark:border-slate-800">
       <p className="text-2xl font-semibold text-slate-900 dark:text-white">{value}</p>
       <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{label}</p>
     </div>
@@ -60,7 +59,7 @@ function StatTile({ value, label }) {
 
 function CodeforcesProfile({ writeUps }) {
   const { data, loading, error } = useCodeforces(HANDLE);
-  const [showAll, setShowAll] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // ---- work out the numbers (only once the data is here) ---------------------
   let solved = [];
@@ -82,14 +81,28 @@ function CodeforcesProfile({ writeUps }) {
     ];
   }
 
-  const visibleProblems = showAll ? solved : solved.slice(0, INITIAL_PROBLEM_COUNT);
+  const lastPage = Math.max(1, Math.ceil(solved.length / PROBLEMS_PER_PAGE));
+  const requestedPage = Number(searchParams.get('solvedPage'));
+  const currentPage = Number.isInteger(requestedPage)
+    ? Math.min(lastPage, Math.max(1, requestedPage))
+    : 1;
+  const offset = (currentPage - 1) * PROBLEMS_PER_PAGE;
+  const visibleProblems = solved.slice(offset, offset + PROBLEMS_PER_PAGE);
+
+  function goToPage(page) {
+    if (page < 1 || page > lastPage) return;
+    const next = new URLSearchParams(searchParams);
+    if (page === 1) next.delete('solvedPage');
+    else next.set('solvedPage', String(page));
+    setSearchParams(next, { preventScrollReset: true });
+  }
 
   return (
-    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <div className="content-card mt-4">
       {/* ---------- always shown: who + link ---------- */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-slate-900 dark:text-white">Codeforces</h3>
+          <h3 className="card-heading">Codeforces</h3>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Handle <span className="font-medium text-slate-700 dark:text-slate-200">{HANDLE}</span>
             {data && data.user.rating !== undefined && (
@@ -154,6 +167,19 @@ function CodeforcesProfile({ writeUps }) {
               <h4 className="text-sm font-semibold uppercase tracking-wider text-link">
                 Solved problems, newest first
               </h4>
+              {lastPage > 1 && (
+                <nav aria-label="Solved problems pages" className="mt-3 flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => goToPage(currentPage - 1)} aria-disabled={currentPage === 1} aria-controls="codeforces-solved-problems" className={pageButtonClass}>
+                    Previous
+                  </button>
+                  <p role="status" aria-atomic="true" className="text-sm text-slate-600 dark:text-slate-400">
+                    {offset + 1}–{offset + visibleProblems.length} of {solved.length}
+                  </p>
+                  <button type="button" onClick={() => goToPage(currentPage + 1)} aria-disabled={currentPage === lastPage} aria-controls="codeforces-solved-problems" className={pageButtonClass}>
+                    Next
+                  </button>
+                </nav>
+              )}
               <ul id="codeforces-solved-problems" className="mt-3 divide-y divide-slate-200 dark:divide-slate-800">
                 {visibleProblems.map((problem) => (
                   <li key={problem.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
@@ -194,17 +220,6 @@ function CodeforcesProfile({ writeUps }) {
                 ))}
               </ul>
 
-              {solved.length > INITIAL_PROBLEM_COUNT && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll(!showAll)}
-                  aria-expanded={showAll}
-                  aria-controls="codeforces-solved-problems"
-                  className="mt-3 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-accent-400 hover:text-link dark:border-slate-700 dark:text-slate-200"
-                >
-                  {showAll ? 'Show fewer' : `Show all ${solved.length}`}
-                </button>
-              )}
             </div>
           )}
 

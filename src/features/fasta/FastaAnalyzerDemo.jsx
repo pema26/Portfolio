@@ -23,14 +23,18 @@ ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG
 >sample_2 Example sequence two
 ATGAAATTTGGGCCCATGCGCGCTAA`;
 
+// Keep the draft in memory across client-side navigation.
+let draft = SAMPLE;
+
 function FastaAnalyzerDemo() {
-  const [text, setText] = useState(SAMPLE);
+  const [text, setText] = useState(() => draft);
   const [output, setOutput] = useState(null);
   const [status, setStatus] = useState('');
   const [invalid, setInvalid] = useState(false);
 
   const handleTextChange = (event) => {
-    setText(event.target.value);
+    draft = event.target.value;
+    setText(draft);
     setInvalid(false);
     setOutput(null);
     setStatus('');
@@ -47,6 +51,7 @@ function FastaAnalyzerDemo() {
       : 'Analysis complete. Results are below the buttons.');
   };
   const handleLoadSample = () => {
+    draft = SAMPLE;
     setText(SAMPLE);
     setOutput(null);
     setInvalid(false);
@@ -60,6 +65,8 @@ function FastaAnalyzerDemo() {
       </label>
       <textarea
         id="fasta-input"
+        name="sequence"
+        autoComplete="off"
         value={text}
         onChange={handleTextChange}
         rows={6}

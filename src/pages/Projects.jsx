@@ -60,7 +60,7 @@ function Projects() {
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-bold text-slate-900 dark:text-white">Projects</h1>
+      <h1 className="page-heading">Projects</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">
         My build work, grouped by ambitious applications, guided builds,
         and small tools that solve practical problems.
@@ -68,17 +68,17 @@ function Projects() {
 
       {sections.map((section) => (
         <section key={section.category} className="mt-12">
-          <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="section-heading">
             {section.meta.title}
           </h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{section.meta.blurb}</p>
+          <p className="mt-1 text-summary text-slate-600 dark:text-slate-400">{section.meta.blurb}</p>
 
           {section.items.length === 0 ? (
             <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
               Nothing here yet. Watch this space.
             </p>
           ) : (
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-5 grid gap-panel-gap sm:grid-cols-2 xl:grid-cols-3">
               {section.items.map((project) => (
                 <ProjectCard
                   key={project.id}

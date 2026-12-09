@@ -37,6 +37,8 @@ export function useTheme() {
   // the <html> tag so the Tailwind dark styles switch on or off.
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = isDark ? themeColor.dataset.dark : themeColor.dataset.light;
   }, [isDark]);
 
   // Side effect 2 (runs once): listen for changes that happen OUTSIDE this

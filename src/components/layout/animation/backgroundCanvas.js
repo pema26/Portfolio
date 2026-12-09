@@ -10,7 +10,7 @@
 //  MOTIFS (the component picks one per section of the site):
 //    "cubes"  -> rotating wireframe cubes
 //    "graph"  -> graph traversal (edges "grow" node-to-node, like BFS)
-//    "helix"  -> vertical DNA double helix
+//    "helix"  -> vertical DNA double helix and decorative molecular rings
 //
 //  ACCESSIBILITY / PERFORMANCE:
 //    - pauses when the browser tab is hidden,
@@ -18,6 +18,9 @@
 //    - re-colours live when the dark/light theme changes,
 //    - returns a cleanup function that removes every listener it added.
 // ============================================================================
+
+// Preserve the Research animation phase when its canvas effect switches motion mode.
+const researchFrames = new WeakMap();
 
 export function startBackground(canvas, motif, options = {}) {
   // Nothing to do if there is no canvas or the browser cannot draw on it.
@@ -27,6 +30,8 @@ export function startBackground(canvas, motif, options = {}) {
 
   let dpr = 1, w = 0, h = 0, raf = null, running = false;
   let reduced = options.reducedMotion ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let researchTime = motif === 'helix' ? researchFrames.get(canvas) ?? 0 : 0;
+  let researchTick = null;
 
   function size() {
     dpr = window.devicePixelRatio || 1;
@@ -97,8 +102,9 @@ export function startBackground(canvas, motif, options = {}) {
       }
       for (let v = 0; v < cV.length; v++) dot(P(cV[v][0], cV[v][1], cV[v][2]), C.node, al, sz + 0.2);
     }
-    cube(ts * 0.00026, 0.42, base * 0.60, 0.85, 6, 1.8);
-    cube(-ts * 0.0004 + 2.1, 0.8, base * 0.30, 0.45, 5, 1.4);
+    // Perspective makes the outer cube span about 65% of the shorter side.
+    cube(ts * 0.00026, 0.42, base * 0.92, 0.85, 6, 1.8);
+    cube(-ts * 0.0004 + 2.1, 0.8, base * 0.46, 0.45, 5, 1.4);
   }
 
   // ---- MOTIF: graph traversal (edges grow node-to-node) ----------------
@@ -181,36 +187,147 @@ export function startBackground(canvas, motif, options = {}) {
     }
   }
 
-  // ---- MOTIF: vertical DNA double helix (seamless scroll) --------------
-  function drawHelix(ts, C) {
-    ctx.clearRect(0, 0, w, h);
-    let along = h, cross = w, center = cross / 2, amp = Math.min(cross * 0.24, 150);
-    let K = 0.016, Period = 2 * Math.PI / K;
-    let scroll = (((ts * 0.05) % Period) + Period) % Period;
-    let spacing = 20, count = Math.ceil((along + Period) / spacing) + 2;
-    function za(z) { return 0.3 + 0.55 * (z + 1) / 2; }
-    function zw(z) { return 0.8 + 1.4 * (z + 1) / 2; }
-    let A = [], B = [];
-    for (let i = 0; i < count; i++) {
-      let pos = i * spacing - scroll, a = pos * K;
-      A.push({ x: center + Math.sin(a) * amp, y: pos, z: Math.cos(a) });
-      B.push({ x: center + Math.sin(a + Math.PI) * amp, y: pos, z: Math.cos(a + Math.PI) });
-    }
-    for (let r = 0; r < count; r += 2) {
-      let pa = A[r], pb = B[r], zc = (pa.z + pb.z) / 2;
-      ctx.strokeStyle = 'rgba(' + C.node + ',' + (za(zc) * 0.5) + ')'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
-    }
-    function strand(arr) {
-      for (let i = 1; i < count; i++) {
-        let p0 = arr[i - 1], p1 = arr[i], z = (p0.z + p1.z) / 2;
-        ctx.strokeStyle = 'rgba(' + C.line + ',' + (za(z) * 0.9) + ')'; ctx.lineWidth = zw(z);
-        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  const hexagon = Array.from({ length: 6 }, (_, i) => {
+    const angle = i * Math.PI / 3;
+    return [Math.cos(angle), Math.sin(angle)];
+  });
+  const cornerRings = [
+    [-0.35, 0, 1, 0.28],
+    [1.07, 0.88, 0.7, 0.23],
+    [-0.22, 1.76, 0.78, 0.22],
+    [2.13, 0.05, 0.57, 0.18],
+    [1.14, 2.34, 0.5, 0.16],
+    [-0.93, 2.93, 0.49, 0.17],
+    [2.42, 1.58, 0.47, 0.17],
+    [3.11, 0.85, 0.35, 0.13],
+    [2.27, 2.78, 0.41, 0.14],
+  ];
+
+  function drawMolecularCorners(ts, C) {
+    const unit = Math.min(w, h) * 0.0875;
+    const insetX = w * 0.055;
+    const insetY = h * 0.14;
+    ctx.save();
+    ctx.lineWidth = Math.max(1, unit * 0.028);
+    ctx.lineJoin = 'round';
+
+    for (const direction of [1, -1]) {
+      const anchorX = direction === 1 ? insetX : w - insetX;
+      const anchorY = direction === 1 ? insetY : h - insetY;
+      const drift = ts * 0.00065 + direction * 1.2;
+      for (const [index, [offsetX, offsetY, scale, opacity]] of cornerRings.entries()) {
+        const phase = drift + index * 0.71;
+        const x = anchorX + direction * (offsetX + Math.sin(phase) * 0.09) * unit;
+        const y = anchorY + direction * (offsetY + Math.cos(phase) * 0.07) * unit;
+        const radius = unit * scale;
+        const fade = 1 + Math.sin(phase * 0.8) * 0.1;
+        ctx.beginPath();
+        for (const [i, [dx, dy]] of hexagon.entries()) {
+          const vertexX = x + direction * radius * dx;
+          const vertexY = y + direction * radius * dy;
+          if (i === 0) ctx.moveTo(vertexX, vertexY);
+          else ctx.lineTo(vertexX, vertexY);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(${C.line},${opacity * fade})`;
+        ctx.stroke();
+
+        const [nodeX, nodeY] = hexagon[5];
+        ctx.beginPath();
+        ctx.arc(x + direction * radius * nodeX, y + direction * radius * nodeY, radius * 0.105, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${C.node},${(opacity + 0.08) * fade})`;
+        ctx.fill();
       }
     }
-    strand(A); strand(B);
-    let all = A.concat(B);
-    for (let d = 0; d < all.length; d++) { let pp = all[d]; ctx.fillStyle = 'rgba(' + C.node + ',' + za(pp.z) + ')'; ctx.beginPath(); ctx.arc(pp.x, pp.y, 1.6 * zw(pp.z), 0, 6.283); ctx.fill(); }
+    ctx.restore();
+  }
+
+  // A stylised, right-handed B-DNA helix. The two backbones are offset to
+  // suggest the major and minor grooves. Two turns contain 21 paired steps.
+  function drawHelix(ts, C) {
+    ctx.clearRect(0, 0, w, h);
+    drawMolecularCorners(ts, C);
+    if (!w || !h) return;
+
+    const radius = Math.min(w * 0.265, 175);
+    const rise = radius * 0.34;
+    const twist = 2 * Math.PI / 10.5;
+    const rotation = (ts % 9000) / 9000 * 2 * Math.PI;
+    const samplesPerPair = 4;
+    const first = Math.floor(-radius / rise) * samplesPerPair;
+    const last = Math.ceil((h + radius) / rise) * samplesPerPair;
+    const lineScale = Math.max(0.65, Math.min(radius / 135, 1.25));
+    const firstStrand = [];
+    const secondStrand = [];
+
+    function project(angle, y) {
+      const depth = -Math.sin(angle);
+      return {
+        x: w / 2 + Math.cos(angle) * radius * (1 + depth * 0.09),
+        y: y + depth * radius * 0.13,
+        depth,
+      };
+    }
+
+    for (let i = first; i <= last; i++) {
+      const step = i / samplesPerPair;
+      const angle = rotation - step * twist;
+      const y = step * rise;
+      firstStrand.push(project(angle, y));
+      secondStrand.push(project(angle + Math.PI * 0.77, y));
+    }
+
+    function stroke(from, to, color, opacity, width) {
+      ctx.strokeStyle = `rgba(${color},${opacity})`;
+      ctx.lineWidth = width * lineScale;
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    function between(a, b, t) {
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+
+    function drawBackbones(front) {
+      for (const strand of [firstStrand, secondStrand]) {
+        for (let i = 1; i < strand.length; i++) {
+          const a = strand[i - 1], b = strand[i];
+          const depth = (a.depth + b.depth) / 2;
+          if ((depth >= 0) !== front) continue;
+          const light = (depth + 1) / 2;
+          stroke(a, b, C.line, 0.14 + light * 0.52, 1 + light * 2.2);
+        }
+
+        // Beads mark the repeated attachment points along each backbone.
+        for (let i = 0; i < strand.length; i += samplesPerPair) {
+          const point = strand[i];
+          if ((point.depth >= 0) !== front) continue;
+          const light = (point.depth + 1) / 2;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, (1.55 + light * 1.8) * lineScale, 0, 2 * Math.PI);
+          ctx.fillStyle = `rgba(${C.node},${0.2 + light * 0.59})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    drawBackbones(false);
+    for (let i = 0; i < firstStrand.length; i += samplesPerPair) {
+      const a = firstStrand[i], b = secondStrand[i];
+      const nearA = (a.depth + 1) / 2;
+      const nearB = (b.depth + 1) / 2;
+      const innerA = between(a, b, 0.47);
+      const innerB = between(a, b, 0.53);
+      stroke(between(a, b, 0.025), innerA, C.line, 0.23 + nearA * 0.28, 1.8 + nearA * 1.1);
+      stroke(innerB, between(a, b, 0.975), C.node, 0.23 + nearB * 0.34, 1.8 + nearB * 1.1);
+      stroke(innerA, innerB, C.line, 0.26, 0.9);
+    }
+    drawBackbones(true);
+    ctx.restore();
   }
 
   // ---- pick the drawing function for the requested motif ---------------
@@ -218,26 +335,35 @@ export function startBackground(canvas, motif, options = {}) {
   const draw = motifs[motif] || drawCubes;
 
   // ---- loop + lifecycle -----------------------------------------------
-  function frame(ts) { if (!running) return; draw(ts, colors()); raf = requestAnimationFrame(frame); }
+  function frame(ts) {
+    if (!running) return;
+    if (motif === 'helix') {
+      if (researchTick !== null) researchTime += ts - researchTick;
+      researchTick = ts;
+    }
+    draw(motif === 'helix' ? researchTime : ts, colors());
+    raf = requestAnimationFrame(frame);
+  }
   function play() { if (running || reduced) return; running = true; raf = requestAnimationFrame(frame); }
-  function pause() { running = false; if (raf) cancelAnimationFrame(raf); raf = null; }
+  function pause() { running = false; researchTick = null; if (raf) cancelAnimationFrame(raf); raf = null; }
 
   size();
-  if (reduced) { draw(0, colors()); } else { play(); }
+  if (reduced) { draw(researchTime, colors()); } else { play(); }
 
-  function onResize() { size(); G = null; if (reduced) draw(0, colors()); }
+  function onResize() { size(); G = null; if (reduced) draw(researchTime, colors()); }
   function onVis() { if (document.hidden) pause(); else play(); }
   window.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVis);
 
   // Re-colour immediately when the theme toggle flips the .dark class.
-  let themeObs = new MutationObserver(function () { if (reduced) draw(0, colors()); });
+  let themeObs = new MutationObserver(function () { if (reduced) draw(researchTime, colors()); });
   themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
   // Hand back a "cleanup" function. React calls it when the motif changes or
   // the component is removed, so listeners and animation frames never pile up.
   return function stopBackground() {
     pause();
+    if (motif === 'helix') researchFrames.set(canvas, researchTime);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVis);
     themeObs.disconnect();

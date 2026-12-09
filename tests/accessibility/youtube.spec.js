@@ -4,6 +4,7 @@ test('YouTube clone is showcased as a completed HTML and CSS project', async ({ 
   await page.goto('/projects/youtube-clone');
   await expect(page.getByRole('heading', { level: 1, name: 'YouTube interface clone (HTML & CSS)', exact: true })).toBeVisible();
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText('JavaScript');
   const demoLink = page.getByRole('link', { name: 'Live demo' });
   await expect(demoLink).toHaveAttribute('href', '/demos/youtube-clone/index.html');
@@ -22,6 +23,7 @@ test('YouTube clone is showcased as a completed HTML and CSS project', async ({ 
   const featured = page.locator('article').filter({ has: page.getByRole('link', { name: 'YouTube interface clone (HTML & CSS)', exact: true }) });
   await expect(featured).toBeVisible();
   await expect(featured.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  await expect(featured.getByText('In progress', { exact: true })).toHaveCount(0);
   await page.goto('/projects');
   await expect(page.getByRole('heading', { name: 'Ambitious projects', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Flagship projects', exact: true })).toHaveCount(0);

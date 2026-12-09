@@ -18,7 +18,9 @@ function ProgressBar({ value, large = false }) {
   return (
     <div className="w-full">
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="font-semibold uppercase tracking-wider text-link">In&nbsp;progress</span>
+        <span className="font-semibold uppercase tracking-wider text-link">
+          {pct === 100 ? 'Completed' : 'In progress'}
+        </span>
         <span className="font-medium text-slate-600 tabular-nums dark:text-slate-400">{pct}%</span>
       </div>
       <div
@@ -30,7 +32,7 @@ function ProgressBar({ value, large = false }) {
         aria-label={`Progress: ${pct}% complete`}
       >
         {/* The filled part. Its width comes from the data, so it is an inline style. */}
-        <div className="h-full rounded-full bg-accent-500 transition-all" style={{ width: `${pct}%` }}></div>
+        <div className="h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }}></div>
       </div>
     </div>
   );
