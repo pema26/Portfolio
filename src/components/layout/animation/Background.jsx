@@ -32,9 +32,10 @@ import { useMotion } from '../../../features/preferences/useMotion';
 
 // Pick the wireframe motif for the current route (or null for "no canvas").
 function motifFor(path) {
-  if (path.startsWith('/projects')) return 'cubes';
-  if (path.startsWith('/problems')) return 'graph';
-  if (path.startsWith('/research')) return 'helix';
+  const overviewPath = path.replace(/\/+$/, '');
+  if (overviewPath === '/projects') return 'cubes';
+  if (overviewPath === '/problems') return 'graph';
+  if (overviewPath === '/research') return 'helix';
   return null;
 }
 
@@ -67,7 +68,7 @@ function Background() {
     return <WireframeCanvas motif={motif} />;
   }
 
-  // About, Contact and anything else: no background at all.
+  // Detail pages and other routes use the static theme background.
   return null;
 }
 

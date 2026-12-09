@@ -245,6 +245,25 @@ test('Home and contact gradients keep readable text contrast at every supplied s
   }
 });
 
+for (const [overview, detail] of [
+  ['/projects', '/projects/payment-review'],
+  ['/problems', '/problems/codeforces-helpful-maths'],
+  ['/research', '/research/site-directed-mutagenesis'],
+]) {
+  test(`wireframe is limited to the ${overview} overview`, async ({ page }) => {
+    const wireframe = page.locator('#site-bg');
+    await page.goto(`${overview}/`);
+    await expect(wireframe).toBeVisible();
+
+    await page.getByRole('main').locator(`a[href="${detail}"]`).first().click();
+    await expect(page).toHaveURL(`${detail}`);
+    await expect(wireframe).toHaveCount(0);
+
+    await page.goBack();
+    await expect(wireframe).toBeVisible();
+  });
+}
+
 test.describe('motion controls', () => {
   test.use({ reducedMotion: 'no-preference' });
 
